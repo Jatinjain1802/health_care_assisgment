@@ -73,7 +73,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -88,9 +88,10 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # --------------------------------------------------------------------------- #
-# Database: SQLite by default (set DB_ENGINE=postgresql in .env for Postgres)
+# Database: PostgreSQL by default; SQLite is an explicit local-test option.
 # --------------------------------------------------------------------------- #
-if env("DB_ENGINE", "sqlite3") == "postgresql":
+DB_ENGINE = env("DB_ENGINE", "postgresql")
+if DB_ENGINE == "postgresql":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -101,13 +102,15 @@ if env("DB_ENGINE", "sqlite3") == "postgresql":
             "PORT": env("DB_PORT", "5432"),
         }
     }
-else:
+elif DB_ENGINE == "sqlite3":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+else:
+    raise ImproperlyConfigured("DB_ENGINE must be postgresql or sqlite3.")
 
 # --------------------------------------------------------------------------- #
 # Auth: custom user model that logs in with email instead of username
